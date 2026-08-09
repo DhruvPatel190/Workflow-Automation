@@ -1,0 +1,9 @@
+{
+  "name": "@repo/plugins",
+  "version": "0.0.1",
+  "main": "src/index.ts",
+  "dependencies": {},
+  "devDependencies": {
+    "typescript": "^5.0.0"
+  }
+}

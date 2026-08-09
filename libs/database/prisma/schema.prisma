@@ -1,0 +1,109 @@
+generator client {
+  provider = "prisma-client-js"
+  output   = "../../../node_modules/.prisma/client"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id             String          @id @default(uuid())
+  email          String          @unique
+  password_hash  String
+  createdAt      DateTime        @default(now())
+  updatedAt      DateTime        @updatedAt
+  workspaces     UserWorkspace[]
+}
+
+model Workspace {
+  id          String          @id @default(uuid())
+  name        String
+  createdAt   DateTime        @default(now())
+  updatedAt   DateTime        @updatedAt
+  users       UserWorkspace[]
+  workflows   Workflow[]
+  connections Connection[]
+}
+
+enum Role {
+  OWNER
+  ADMIN
+  EDITOR
+  VIEWER
+}
+
+model UserWorkspace {
+  id          String    @id @default(uuid())
+  userId      String
+  workspaceId String
+  role        Role      @default(VIEWER)
+
+  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  workspace   Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, workspaceId])
+}
+
+model Workflow {
+  id          String            @id @default(uuid())
+  workspaceId String
+  name        String
+  description String?
+  isActive    Boolean           @default(false)
+  createdAt   DateTime          @default(now())
+  updatedAt   DateTime          @updatedAt
+
+  workspace   Workspace         @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  versions    WorkflowVersion[]
+}
+
+model WorkflowVersion {
+  id          String     @id @default(uuid())
+  workflowId  String
+  version     Int        @default(1)
+  isPublished Boolean    @default(false)
+  createdAt   DateTime   @default(now())
+
+  workflow    Workflow   @relation(fields: [workflowId], references: [id], onDelete: Cascade)
+  nodes       Node[]
+  edges       Edge[]
+
+  @@unique([workflowId, version])
+}
+
+model Node {
+  id                String          @id @default(uuid())
+  workflowVersionId String
+  type              String          // e.g., 'trigger_github', 'action_slack'
+  positionX         Float
+  positionY         Float
+  data              Json            @default("{}")
+
+  workflowVersion   WorkflowVersion @relation(fields: [workflowVersionId], references: [id], onDelete: Cascade)
+}
+
+model Edge {
+  id                String          @id @default(uuid())
+  workflowVersionId String
+  sourceId          String
+  targetId          String
+  sourceHandle      String?
+  targetHandle      String?
+
+  workflowVersion   WorkflowVersion @relation(fields: [workflowVersionId], references: [id], onDelete: Cascade)
+}
+
+model Connection {
+  id                    String      @id @default(uuid())
+  workspaceId           String
+  integrationType       String      // e.g., 'github', 'slack'
+  encryptedCredentials  String
+  createdAt             DateTime    @default(now())
+  updatedAt             DateTime    @updatedAt
+
+  workspace             Workspace   @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+
+  @@unique([workspaceId, integrationType])
+}
