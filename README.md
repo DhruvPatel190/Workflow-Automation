@@ -4,7 +4,7 @@ An event-driven, microservice-based workflow automation platform (similar to Zap
 
 ---
 
-## 📖 About the Project
+##  About the Project
 
 The Enterprise Workflow Automation Platform allows users to visually design, publish, schedule, and execute automated event-driven workflows. It features a modern visual canvas builder, asynchronous event ingestion, stateful execution traversal, and real-time execution monitoring over WebSockets.
 
@@ -19,7 +19,7 @@ The Enterprise Workflow Automation Platform allows users to visually design, pub
 
 ---
 
-## 🛠️ Tech Stack Used
+##  Tech Stack Used
 
 ### **Frontend**
 - **Framework**: Next.js 16 (React 19, App Router)
@@ -43,7 +43,7 @@ The Enterprise Workflow Automation Platform allows users to visually design, pub
 
 ---
 
-## 🚀 How to Run the Project
+##  How to Run the Project
 
 ### Prerequisites
 - **Node.js**: v18+
